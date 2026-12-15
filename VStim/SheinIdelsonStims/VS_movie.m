@@ -94,7 +94,7 @@ classdef VS_movie < VStim
                     dstRect = obj.getMovieDestinationRect(currMovie,1);
                     for k=1:obj.loops
                         Screen('SetMovieTimeIndex', obj.movPtr(currMovie), 0);
-                        Screen('PlayMovie', obj.movPtr(currMovie), 1, 1, 0);
+                        Screen('PlayMovie', obj.movPtr(currMovie), 1, 0, 0);
                         while true
                             [tex, ~] = Screen('GetMovieImage', obj.PTB_win, obj.movPtr(currMovie), 1);
                             if tex <= 0

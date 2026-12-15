@@ -125,10 +125,10 @@ classdef VS_StaticDriftingGrating < VStim
 
              %randomize
              if obj.randomizeTF
-                 obj.order=randperm(obj.nTotTrials);
-                 obj.angleSequence=obj.angleSequence(:,obj.order);
-                 obj.tfSequence=obj.tfSequence(obj.order);
-                 obj.sfSequence=obj.sfSequence(:,obj.order);
+                 order=randperm(obj.nTotTrials);
+                 obj.angleSequence=obj.angleSequence(:,order);
+                 obj.tfSequence=obj.tfSequence(order);
+                 obj.sfSequence=obj.sfSequence(:,order);
              end
 
             
