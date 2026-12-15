@@ -10,4 +10,8 @@ On the Windows setup, double-click `start-jetball-gui.cmd` for a fresh MATLAB
 R2022a session, or run `startjetballgui` from this project folder. The launcher
 selects this copy and checks the stimulus classes before opening the GUI.
 
+In `VS_movie`, **loadMovie** selects multiple videos in one dialog and counts
+`nVideos` automatically. [Movie metadata](docs/Movies.md) includes the full
+file catalog and its mapping to every trial index.
+
 ![image](https://user-images.githubusercontent.com/103124812/178922857-4f865a87-b6ef-461f-ba44-96cbce6146d7.png)

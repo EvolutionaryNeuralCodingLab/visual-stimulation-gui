@@ -5,19 +5,20 @@ classdef VS_movie < VStim
         loops = 1;
         skipFrames = 0;
         initialFrozenFrames = 0;
-        nVideos = 1;
+        nVideos = 0;
     end
     properties (SetObservable, SetAccess=public)
         rotation = 0;
     end
     properties (Constant)
-        CMloadMovieTxt='load movie file or sequence of images to be presented as a movie';
+        CMloadMovieTxt='Select all movie files at once; nVideos is counted automatically. Images form one frame sequence.';
         CMsaveVideoAsSingleImagesTxt='save single movie images as presented on the screen';
         
         skipFramesTxt='Show movie in lower temporal resolution than screen refresh by skipping n frames per frame (e.g. use 1 for showing 30Hz movie on 60Hz display)';
         playAsImgSequenceTxt='Play movie using the ptb movie function or as sequence of textures (frames)';
         rotationTxt='The angle for visual field rotation (clockwise)';
         nMoviesTxt='the number of movies to play';
+        nVideosTxt='Number of loaded videos, counted automatically by loadMovie';
         remarks={'Categories in stimuli are: speed, rotateDots, rotationZoomDirection'};
     end
     properties (SetAccess=protected)
@@ -32,6 +33,8 @@ classdef VS_movie < VStim
         movAspectRatio
         movieFileName
         movPathName
+        movieCatalog = struct('index',{},'name',{},'folder',{},'fullPath',{}, ...
+            'sourceType',{},'frameNames',{},'framePaths',{});
     end
     properties (Hidden, SetAccess=protected)
         flip
@@ -45,6 +48,10 @@ classdef VS_movie < VStim
         
         function obj=run(obj)
             obj.collectBallData();
+            assert(~isempty(obj.movieCatalog),'VS_movie:NoMovies', ...
+                'Use loadMovie to select and load the videos before running.');
+            obj.nVideos=numel(obj.movieCatalog);
+            obj.playAsImgSequence=strcmp(obj.movieCatalog(1).sourceType,'imageSequence');
             
             obj.nTotTrials=obj.trialsPerCategory*obj.nVideos;
             
@@ -180,29 +187,69 @@ classdef VS_movie < VStim
         end
 
         function obj=CMloadMovie(obj,srcHandle,eventData,hPanel)
-            
-            %clear previous textures
-            obj.cleanUp;
-
-            for n=1:obj.nVideos
-                [obj.movieFileName, obj.movPathName] = uigetfile('*.*','Choose movie files or series of images named *_F001-*_FXXX','MultiSelect','On');
-                if isequal(obj.movieFileName,0)
-                    disp('No video was chosen! Did not calculate textures');
-                    return;
-                end
-                if iscell(obj.movieFileName)
-                    %order images
-                    [~,shortNames]=cellfun(@(x) fileparts(x),obj.movieFileName,'UniformOutput',0);
-                    [pImg]=cell2mat(cellfun(@(x) str2num(x(end-2:end)),shortNames,'UniformOutput',0));
-                    [~,order]=sort(pImg);
-                    obj.movieFileName=obj.movieFileName(order);
-                    obj.playAsImgSequence=true;
-                elseif obj.isMovieFile(obj.movieFileName)
-                    obj.playAsImgSequence=false;
-                end
-                
-                obj.calculateVideoTextures(n);
+            selection=VS_movie.chooseMovieSelection();
+            if isempty(selection)
+                disp('Selection cancelled. Previously loaded videos were kept.');
+                return;
             end
+            % Validate the entire selection before closing previous resources.
+            obj.cleanUp;
+            obj.resetMovieMetadata();
+            obj.movPathName=selection.folder;
+            try
+                if strcmp(selection.kind,'movies')
+                    obj.playAsImgSequence=false;
+                    for n=1:selection.nVideos
+                        obj.movieFileName=selection.fileNames{n};
+                        obj.calculateVideoTextures(n);
+                    end
+                else
+                    obj.playAsImgSequence=true;
+                    obj.movieFileName=selection.fileNames;
+                    obj.calculateVideoTextures(1);
+                end
+                obj.movieCatalog=selection.catalog;
+                obj.nVideos=selection.nVideos;
+            catch err
+                obj.cleanUp;
+                obj.resetMovieMetadata();
+                rethrow(err);
+            end
+            fprintf('Loaded %d video stimulus/stimuli:\n',obj.nVideos);
+            for n=1:obj.nVideos
+                fprintf('  %d: %s\n',obj.movieCatalog(n).index,obj.movieCatalog(n).name);
+            end
+        end
+
+        function props=getProperties(obj)
+            props=getProperties@VStim(obj);
+            movieMetadata=VS_movie.metadataForSequence(obj.movieCatalog,obj.movieSequence);
+            props.movieCatalog=movieMetadata.movieCatalog;
+            props.movieSequence=movieMetadata.movieSequence;
+            props.movieTrialNames=movieMetadata.movieTrialNames;
+            props.movieTrialPaths=movieMetadata.movieTrialPaths;
+        end
+
+        function resetMovieMetadata(obj)
+            obj.movieCatalog=struct('index',{},'name',{},'folder',{},'fullPath',{}, ...
+                'sourceType',{},'frameNames',{},'framePaths',{});
+            obj.nVideos=0;
+            obj.movieSequence=[];
+            obj.movDuration=[]; obj.movFps=[];
+            obj.movWidth=[]; obj.movHeight=[];
+            obj.movFrameCount=[]; obj.movAspectRatio=[];
+            obj.movieFileName=[]; obj.movPathName=[];
+        end
+
+        function refreshImageTextures(obj)
+            % Streamed movies rotate when drawn; only image textures need rebuilding.
+            if isempty(obj.movieCatalog) || ~strcmp(obj.movieCatalog(1).sourceType,'imageSequence')
+                return;
+            end
+            obj.cleanUp;
+            obj.movieFileName=obj.movieCatalog(1).frameNames;
+            obj.movPathName=obj.movieCatalog(1).folder;
+            obj.calculateVideoTextures(1);
         end
         
         function obj=calculateVideoTextures(obj,n,event,metaProp)
@@ -215,12 +262,12 @@ classdef VS_movie < VStim
             
             if nFiles>0
                 
-                if nFiles>1 %single frame mode
+                if iscell(obj.movieFileName) %image sequence, including one selected frame
                     obj.movFrameCount(n)=nFiles;
                     obj.playAsImgSequence=true;
                     
                     for i=1:obj.movFrameCount(n)
-                        I=imread([obj.movPathName obj.movieFileName{i}]);
+                        I=imread(fullfile(obj.movPathName,obj.movieFileName{i}));
                         [M,N,l]=size(I);
                         
                         if obj.showOnFullScreen==1
@@ -248,7 +295,7 @@ classdef VS_movie < VStim
                     end
                     if obj.playAsImgSequence
                         disp('Uploading video to memory...');
-                        readerObj=VideoReader([obj.movPathName obj.movieFileName]);
+                        readerObj=VideoReader(fullfile(obj.movPathName,obj.movieFileName));
                         frameRatio=readerObj.FrameRate/(1/obj.ifi);
                         %frameRatio=1;
                         vid=read(readerObj);
@@ -272,7 +319,7 @@ classdef VS_movie < VStim
                         delete(readerObj);
                     else
                         [obj.movPtr(n),obj.movDuration(n),obj.movFps(n),obj.movWidth(n),obj.movHeight(n),obj.movFrameCount(n),obj.movAspectRatio(n)]=...
-                            Screen('OpenMovie',obj.PTB_win,[obj.movPathName obj.movieFileName]);
+                            Screen('OpenMovie',obj.PTB_win,fullfile(obj.movPathName,obj.movieFileName));
                     end
                     
                 end
@@ -306,8 +353,7 @@ classdef VS_movie < VStim
         end
 
         function tf=isMovieFile(obj,fileName)
-            [~,~,ext]=fileparts(fileName);
-            tf=ismember(lower(ext),{'.avi','.mp4','.mov','.mpg','.mpeg','.m4v','.wmv','.mj2'});
+            tf=VS_movie.isSupportedMovieFile(fileName);
         end
         
         function obj=CMsaveVideoAsSingleImages(obj,srcHandle,eventData,hPanel)
@@ -345,7 +391,89 @@ classdef VS_movie < VStim
         function obj=VS_movie(w,h)
             %get the visual stimulation methods
             obj = obj@VStim(w); %calling superclass constructor
-            addlistener(obj,'rotation','PostSet',@obj.calculateVideoTextures); %add a listener to rotation, after its changed the textures should be updated
+            addlistener(obj,'rotation','PostSet',@(~,~) obj.refreshImageTextures());
+        end
+    end
+
+    methods (Static)
+        function selection=chooseMovieSelection(fileDialog)
+            if nargin < 1, fileDialog=@uigetfile; end
+            filters={ ...
+                '*.avi;*.mp4;*.mov;*.mpg;*.mpeg;*.m4v;*.wmv;*.mj2;*.mkv;*.webm;*.ogv','Movie files'; ...
+                '*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.gif','Image sequence'; ...
+                '*.*','All files'};
+            [names,folder]=fileDialog(filters,'Select all videos to load','MultiSelect','on');
+            selection=VS_movie.buildMovieSelection(names,folder);
+        end
+
+        function selection=buildMovieSelection(names,folder)
+            selection=[];
+            if isequal(names,0) || isequal(folder,0), return; end
+            if ischar(names), names={names}; end
+            if isstring(names), names=cellstr(names); end
+            assert(iscell(names) && ~isempty(names) && ...
+                all(cellfun(@(name) ischar(name) && isrow(name) && ~isempty(name),names)), ...
+                'VS_movie:Selection','Select at least one file.');
+            names=reshape(names,1,[]);
+            folder=char(folder);
+            movies=cellfun(@VS_movie.isSupportedMovieFile,names);
+            images=false(size(names));
+            for k=1:numel(names)
+                [~,~,extension]=fileparts(names{k});
+                images(k)=ismember(lower(extension),{'.png','.jpg','.jpeg','.bmp','.tif','.tiff','.gif'});
+            end
+            entry=struct('index',1,'name','','folder',folder,'fullPath','', ...
+                'sourceType','','frameNames',{{}},'framePaths',{{}});
+            if all(movies)
+                kind='movies';
+                catalog=repmat(entry,1,numel(names));
+                for k=1:numel(names)
+                    catalog(k).index=k;
+                    catalog(k).name=names{k};
+                    catalog(k).fullPath=fullfile(folder,names{k});
+                    catalog(k).sourceType='movie';
+                end
+            elseif all(images)
+                kind='imageSequence';
+                frameNumbers=nan(size(names));
+                for k=1:numel(names)
+                    [~,base]=fileparts(names{k});
+                    number=regexp(base,'\d+$','match','once');
+                    if ~isempty(number), frameNumbers(k)=str2double(number); end
+                end
+                if all(isfinite(frameNumbers))
+                    [~,order]=sort(frameNumbers);
+                else
+                    [~,order]=sort(lower(string(names)));
+                end
+                names=names(order);
+                catalog=entry;
+                catalog.name=sprintf('Image sequence (%d frames)',numel(names));
+                catalog.sourceType='imageSequence';
+                catalog.frameNames=names;
+                catalog.framePaths=cellfun(@(name) fullfile(folder,name),names,'UniformOutput',false);
+            else
+                error('VS_movie:MixedOrUnsupportedFiles', ...
+                    'Choose movie files together, or image frames together. Mixed and unsupported file types cannot be loaded.');
+            end
+            selection=struct('kind',kind,'fileNames',{names},'folder',folder, ...
+                'nVideos',numel(catalog),'catalog',catalog);
+        end
+
+        function metadata=metadataForSequence(catalog,sequence)
+            assert(isnumeric(sequence) && all(isfinite(sequence(:))) && ...
+                all(sequence(:)==fix(sequence(:))) && all(sequence(:)>=1) && ...
+                all(sequence(:)<=numel(catalog)), ...
+                'VS_movie:MovieIndex','movieSequence must contain valid movieCatalog indices.');
+            names=reshape({catalog(sequence).name},size(sequence));
+            paths=reshape({catalog(sequence).fullPath},size(sequence));
+            metadata=struct('movieCatalog',catalog,'movieSequence',sequence, ...
+                'movieTrialNames',{names},'movieTrialPaths',{paths});
+        end
+
+        function tf=isSupportedMovieFile(fileName)
+            [~,~,extension]=fileparts(fileName);
+            tf=ismember(lower(extension),{'.avi','.mp4','.mov','.mpg','.mpeg','.m4v','.wmv','.mj2','.mkv','.webm','.ogv'});
         end
     end
 end %EOF

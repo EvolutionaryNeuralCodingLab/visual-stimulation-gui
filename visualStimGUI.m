@@ -473,6 +473,16 @@ initializeVisualStim;
                 VS.par.VSO.(VS.par.VSOProp{propertyNumber})=get(hObj,'string');
         end
     end
+
+    function CallbackLoadMovies(hObj,event)
+        try
+            VS.par.VSO.CMloadMovie(hObj,event,VS.hand.GenealBox.hInteractiveGUIparent);
+        catch err
+            updateVisualStimBoxGUI;
+            rethrow(err);
+        end
+        updateVisualStimBoxGUI;
+    end
 %% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Menu callbacks %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     function CallbackChangeVisualStim(hObj,event,selectedVSO)
@@ -633,6 +643,9 @@ initializeVisualStim;
                 VS.hand.PropertyBox.(['h' VS.par.VSOMethod{i} 'Push'])=uicontrol('Parent', VS.hand.PropertyBox.hMethodsGrid, 'Style','push',...
                     'String',VS.par.VSOMethod{i}(3:end),'TooltipString',VS.par.VSOMethodDescription{i},'HorizontalAlignment','Left');
                 eval(['set(VS.hand.PropertyBox.h' VS.par.VSOMethod{i} 'Push,''Callback'',@(src,event)' VS.par.VSOMethod{i} '(VSOcopy,src,event,VS.hand.GenealBox.hInteractiveGUIparent));']);
+                if isa(VS.par.VSO,'VS_movie') && strcmp(VS.par.VSOMethod{i},'CMloadMovie')
+                    set(VS.hand.PropertyBox.(['h' VS.par.VSOMethod{i} 'Push']),'Callback',@CallbackLoadMovies);
+                end
             end
 
             if size(VS.hand.PropertyBox.hMethodsGrid.Widths,1)>1
@@ -665,6 +678,9 @@ initializeVisualStim;
             elseif isa(VS.par.VSOPropVal{i},'numeric')
                 VS.hand.PropertyBox.(['h' VS.par.VSOProp{i} 'Edit'])=uicontrol('Parent',VS.hand.PropertyBox.hPropertyGrid, ...
                     'Style','edit','String',num2str(VS.par.VSOPropVal{i}),'Callback',{@CallbackChangePropertyValue,2,i});
+                if isa(VS.par.VSO,'VS_movie') && strcmp(VS.par.VSOProp{i},'nVideos')
+                    set(VS.hand.PropertyBox.(['h' VS.par.VSOProp{i} 'Edit']),'Enable','inactive');
+                end
             elseif ischar(VS.par.VSOPropVal{i}) || isstring(VS.par.VSOPropVal{i})
                 VS.hand.PropertyBox.(['h' VS.par.VSOProp{i} 'Edit'])=uicontrol('Parent',VS.hand.PropertyBox.hPropertyGrid, ...
                     'Style','edit','String',VS.par.VSOPropVal{i},'Callback',{@CallbackChangePropertyValue,3,i});
