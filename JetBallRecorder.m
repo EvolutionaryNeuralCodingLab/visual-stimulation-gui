@@ -319,6 +319,9 @@ classdef JetBallRecorder < handle
             data.quality.maxIntervalBetweenCollectionsSeconds = obj.MaxCollectionGapSeconds;
             data.quality.bufferTimeLimitExceeded = any( ...
                 obj.MaxCollectionGapSeconds > obj.SessionConfig.bufferMinutes*60);
+            data.quality.leadingNonPacketBytes = [data.sensors.leadingBytes];
+            data.quality.discardedBytesAfterFirstPacket = [data.sensors.discardedBytesAfterFirstPacket];
+            data.quality.incompleteTailBytes = [data.sensors.trailingBytes];
             ttl = obj.TTLRequests(1:obj.TTLCount, :);
             data.ttl = struct('channel', ttl(:,1), 'value', logical(ttl(:,2)), ...
                 'beforeGetSecs', ttl(:,3), 'afterGetSecs', ttl(:,4), ...
@@ -332,7 +335,8 @@ classdef JetBallRecorder < handle
             obj.IsRecording = false;
             obj.setStatus(sprintf('Capture ready: A=%d packets, B=%d packets.', ...
                 numel(data.sensors(1).dx), numel(data.sensors(2).dx)));
-            if ~isempty(data.quality.acquisitionErrors) || data.quality.bufferTimeLimitExceeded
+            if ~isempty(data.quality.acquisitionErrors) || data.quality.bufferTimeLimitExceeded || ...
+                    any(data.quality.discardedBytesAfterFirstPacket > 0)
                 warning('JetBall:Incomplete', 'JetBall capture may be incomplete; inspect the saved ballData.quality.');
             end
             if data.quality.hardwareTTLRequestCount == 0
@@ -566,8 +570,10 @@ classdef JetBallRecorder < handle
             index = 1;
             count = 0;
             discarded = 0;
+            leading = 0;
             while index+5 <= numel(bytes)
                 if bytes(index) == 88 && bytes(index+3) == 89
+                    if count == 0, leading = discarded; end
                     count = count + 1;
                     x = double(bytes(index+1)) + 256*double(bytes(index+2));
                     y = double(bytes(index+4)) + 256*double(bytes(index+5));
@@ -581,9 +587,12 @@ classdef JetBallRecorder < handle
                     index = index+1;
                 end
             end
+            if count == 0, leading = discarded; end
             sensor = struct('rawChunks', uint8(raw), 'rawChunkGetSecs', times(:), ...
                 'dx', dx(1:count), 'dy', dy(1:count), 'tGetSecs', t(1:count), ...
                 'packetEndByte', ends(1:count), 'discardedBytes', discarded, ...
+                'decodedPacketCount', count, 'leadingBytes', leading, ...
+                'discardedBytesAfterFirstPacket', discarded-leading, ...
                 'trailingBytes', numel(bytes)-index+1);
         end
 

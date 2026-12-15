@@ -2,6 +2,11 @@ function tests = testJetBall
 tests = functiontests(localfunctions);
 end
 
+function setupOnce(testCase)
+root = fileparts(fileparts(mfilename('fullpath')));
+testCase.applyFixture(matlab.unittest.fixtures.PathFixture(root));
+end
+
 function testSignedValuesAndMarkerBytes(testCase)
 raw = uint8([88 255 127 89 0 128; 88 88 0 89 89 0; 88 248 255 89 255 255]');
 s = JetBallRecorder.decodeChunks(raw, [10 11 12]);
@@ -21,6 +26,23 @@ verifyEqual(testCase, s.tGetSecs, 21);
 verifyEqual(testCase, s.packetEndByte, 9);
 verifyEqual(testCase, s.discardedBytes, 3);
 verifyEqual(testCase, s.trailingBytes, 3);
+verifyEqual(testCase, s.leadingBytes, 3);
+verifyEqual(testCase, s.discardedBytesAfterFirstPacket, 0);
+end
+
+function testStartupTextAndInStreamDiscardedBytesAreReportedSeparately(testCase)
+% A real device emits a text banner before the first motion packet.
+prefix = repmat(uint8(' '),1,254);
+banner = uint8(sprintf('Uploading firmware...\n'));
+prefix(1:numel(banner)) = banner;
+packet = uint8([88 248 255 89 1 0]);
+raw = reshape([prefix packet uint8([1 2 3 4]) packet],6,[]);
+sensor = JetBallRecorder.decodeChunks(raw,1:size(raw,2));
+verifyEqual(testCase,sensor.decodedPacketCount,2);
+verifyEqual(testCase,sensor.leadingBytes,254);
+verifyEqual(testCase,sensor.discardedBytesAfterFirstPacket,4);
+verifyEqual(testCase,sensor.discardedBytes,258);
+verifyEqual(testCase,sensor.dx,int16([-8;-8]));
 end
 
 function testManufacturersWorkedYExample(testCase)
