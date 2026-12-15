@@ -51,6 +51,7 @@ VS.par.dirSep=filesep; %choose file/dir separator according to platform
 
 %collect all visual stimulation patterns
 VS.par.VSDirectory=fileparts(which('visualStimGUI.m'));
+VS.par.jetBall=JetBallRecorder(VS.par.VSDirectory);
 VS.par.VSObjDir=[VS.par.VSDirectory VS.par.dirSep 'VStim'];
 VS.par.PCspecificFilesDir=[VS.par.VSDirectory VS.par.dirSep 'PCspecificFiles'];
 VS.par.savedStimFilesDir=[VS.par.VSDirectory VS.par.dirSep 'savedStims'];
@@ -358,15 +359,24 @@ initializeVisualStim;
             saveFile=[VS.par.VSDirectory filesep 'stats' filesep VS.par.VSObjNames{VS.par.currentVSO} '_' timeString];
         end
 
+        [~,~,extension]=fileparts(saveFile);
+        if isempty(extension), saveFile=[saveFile '.mat']; end
+
         %Add screen location to visual stimulation object
         VS.par.VSO.screenPositionsMatlab=VS.par.screenPositionsMatlab;
 
-        %run visual stimulation
-        VS.par.VSO=VS.par.VSO.run;
-
-        VSMetaData=VS.par.VSO.getProperties; %get properties
-
-        save (saveFile,'VSMetaData');
+        %Run, finish USB acquisition, attach ballData, then save VSMetaData.
+        runControls = [findall(VS.hand.GenealBox.hMainVBox,'Type','uicontrol'); ...
+            findall(VS.hand.hPropertyBox,'Type','uicontrol')];
+        interactiveControls = findall(VS.hand.GenealBox.hInteractiveGUIparent,'Type','uicontrol');
+        runControls = runControls(~ismember(runControls,interactiveControls));
+        runControls = [runControls; VS.hand.hFileMenu; VS.hand.hVisualStimMenuMain];
+        controlStates = get(runControls,{'Enable'});
+        set(runControls,'Enable','off');
+        controlsCleanup = onCleanup(@() restoreRunControls(runControls,controlStates));
+        recordBall=logical(get(VS.hand.GenealBox.hRecordJetBall,'value'));
+        [VS.par.VSO,VSMetaData]=VS.par.jetBall.runAndSave(VS.par.VSO,saveFile,recordBall);
+        clear controlsCleanup;
         set(VS.hand.GenealBox.hChangeDirEdit,'string','Default dir'); %to prevent saving again on the same file name after running
         fprintf('Stimulation parameters saved to %s\n!',saveFile);
 
@@ -566,6 +576,14 @@ initializeVisualStim;
 
         VS.hand.GenealBox.hInitializeTriggers=uicontrol('Parent', VS.hand.GenealBox.hMainVBox, 'Style','push', 'String','Init triggers','Callback',@CallbackInitializeTriggersPush);
 
+        VS.hand.GenealBox.hJetBallHBox=uix.HBox('Parent',VS.hand.GenealBox.hMainVBox,'Spacing',4,'Padding',0);
+        VS.hand.GenealBox.hRecordJetBall=uicontrol('Parent',VS.hand.GenealBox.hJetBallHBox, ...
+            'Style','checkbox','String','Record JetBall','Value',0);
+        VS.hand.GenealBox.hJetBallSettings=uicontrol('Parent',VS.hand.GenealBox.hJetBallHBox, ...
+            'Style','push','String','JetBall settings / preview', ...
+            'Callback',@(~,~) VS.par.jetBall.showSettings());
+        set(VS.hand.GenealBox.hJetBallHBox,'Widths',[-1 -1]);
+
         VS.hand.GenealBox.hScreensPanel = uix.Panel('Parent',VS.hand.GenealBox.hMainVBox, 'Title','PTB Screens');
         VS.hand.GenealBox.hScreenVBox=uix.VBox('Parent',VS.hand.GenealBox.hScreensPanel, 'Spacing',4, 'Padding',4);
 
@@ -589,7 +607,7 @@ initializeVisualStim;
         VS.hand.GenealBox.hInteractiveGUIparent = uipanel('Parent', VS.hand.GenealBox.hScreenVBox,'Title','VS interactive panel');
 
         set(VS.hand.GenealBox.hScreenVBox, 'Heights',[30 40*ones(1,VS.par.nScreens) -1]);
-        set(VS.hand.GenealBox.hMainVBox, 'Heights',[50 30 30 30 30 -1]);
+        set(VS.hand.GenealBox.hMainVBox, 'Heights',[50 30 30 30 30 30 -1]);
     end %createGUI
 
     function updateVisualStimBoxGUI()
@@ -661,7 +679,24 @@ initializeVisualStim;
 
     end
 
+    function restoreRunControls(controls,states)
+        valid = isgraphics(controls);
+        if any(valid), set(controls(valid),{'Enable'},states(valid)); end
+    end
+
     function closeMainGUIFigure(hObj,event)
+        if VS.par.jetBall.IsRecording
+            errordlg('End the running stimulus with Esc before closing the GUI.','JetBall recording');
+            return;
+        end
+        if VS.par.jetBall.hasUnsavedData()
+            VS.par.jetBall.saveRecovery(VS.par.jetBall.LastData.stimulusFile);
+            if VS.par.jetBall.hasUnsavedData()
+                errordlg('Save the previous ball capture before closing the GUI.','JetBall data');
+                return;
+            end
+        end
+        delete(VS.par.jetBall);
         Screen('Preference','SkipSyncTests', 1);
         Screen('CloseAll');
         if ~isempty(VS.hand.batchMode.hBatchFigure)

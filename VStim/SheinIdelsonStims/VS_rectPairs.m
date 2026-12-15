@@ -75,6 +75,7 @@ classdef VS_rectPairs < VStim
         end
         
         function obj=run(obj)
+            obj.collectBallData();
             
             obj.calculatePositions;
             
@@ -196,7 +197,7 @@ classdef VS_rectPairs < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
             end
             obj.pos(end)=[]; %remove the last stim which is not shown
             obj.luminosities(end)=[];%remove the last stim which is not shown

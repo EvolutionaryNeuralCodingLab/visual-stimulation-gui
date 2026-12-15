@@ -45,6 +45,7 @@ classdef VS_adaptationProbe < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             
             itiDist=obj.minIti:obj.itiStep:obj.maxIti;
             durDist=obj.minDur:obj.durStep:obj.maxDur;
@@ -125,10 +126,10 @@ classdef VS_adaptationProbe < VStim
             %main loop - start the session
             %pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
             WaitSecs(obj.preSessionDelay); %pre session wait time
-            pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,true,32784); %session start trigger (also triggers the recording start)
             
             for i=1:obj.trialsPerCategory
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                 
                 disp(['Trial ' num2str(i) '/' num2str(obj.trialsPerCategory)]);
                 objRect = SetRect(0,0, obj.rectNum, obj.rectNum);
@@ -139,9 +140,9 @@ classdef VS_adaptationProbe < VStim
                     
                     Screen('DrawTexture', obj.PTB_win, tex{i,count}, [], dstRect, [], 0);
                     Screen('DrawTexture',obj.PTB_win,obj.masktex);
-                    pp(uint8(obj.trigChNames(3)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                    obj.sendLegacyTTL(3,true,32784); %session start trigger (also triggers the recording start)
                     [obj.flipOnsetTimeStamp{i,count},obj.stimOnset{i,count},obj.flipOffsetTimeStamp{i,count},obj.flipMiss{i,count}]=Screen('Flip',obj.PTB_win);
-                    pp(uint8(obj.trigChNames(3)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                    obj.sendLegacyTTL(3,false,32784); %session start trigger (also triggers the recording start)
                     Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                      WaitSecs(1/obj.frameRate);
                     count = count + 1;
@@ -155,8 +156,8 @@ classdef VS_adaptationProbe < VStim
                     Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                      Screen('DrawTexture',obj.PTB_win,obj.masktex);
                     Screen('Flip',obj.PTB_win);
-                    pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
-                    WaitSecs(obj.itiSelection(i));
+                    obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
+                    obj.waitInterTrial(obj.itiSelection(i));
                     disp('Trial ended early');
                     
                     return
@@ -165,13 +166,13 @@ classdef VS_adaptationProbe < VStim
                 Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
                Screen('Flip',obj.PTB_win);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
-                WaitSecs(obj.itiSelection(i));
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
+                obj.waitInterTrial(obj.itiSelection(i));
                 disp('Trial ended');
                 
             end
             
-            pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
             WaitSecs(obj.postSessionDelay);
             disp('Session ended');
             

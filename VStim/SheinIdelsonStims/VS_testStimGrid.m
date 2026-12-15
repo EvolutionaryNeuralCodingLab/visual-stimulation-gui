@@ -27,6 +27,7 @@ classdef VS_testStimGrid < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %draw cross hair
             T=ones(obj.rect([4 3]))*obj.visualFieldBackgroundLuminance;
             T(round(obj.centerY-obj.lineWidth/2):round(obj.centerY+obj.lineWidth/2),:)=obj.luminosity;
@@ -56,6 +57,7 @@ classdef VS_testStimGrid < VStim
             end
 
             while 1
+                obj.collectBallData(0.1);
                 %check if stimulation session was stopped by the user
                 [keyIsDown, ~, keyCode] = KbCheck;
                 if keyCode(obj.escapeKeyCode)

@@ -36,6 +36,7 @@ classdef VS_rectNoiseGrid < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
 
             [obj]=calculateRectangularGridPositions(obj);
 
@@ -142,7 +143,7 @@ classdef VS_rectNoiseGrid < VStim
                 end
                 
                 if obj.interTrialDelay>0
-                    WaitSecs(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
+                    obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
                 else
                     WaitSecs(obj.stimDuration-(GetSecs-obj.on_Stim(i)));
                 end

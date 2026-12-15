@@ -86,6 +86,7 @@ classdef (Abstract) VStim < handle
     end
 
     properties (Hidden)
+        ballData = [];
         trigChNames %the channel order for triggering in parallel port (first channel will be one)
         screenPositionsMatlab;
         visualFieldRect                 % the coordinates of the rectanle of visual field [pixel]
@@ -252,6 +253,25 @@ classdef (Abstract) VStim < handle
             end
         end
 
+        function collectBallData(obj, minimumIntervalSeconds)
+            if obj.simulationMode, return; end
+            if nargin < 2, minimumIntervalSeconds = 0; end
+            recorder = JetBallRecorder.active();
+            if ~isempty(recorder), recorder.collect(minimumIntervalSeconds); end
+        end
+
+        function waitInterTrial(obj, durationSeconds)
+            recorder = JetBallRecorder.active();
+            if isempty(recorder) || obj.simulationMode
+                WaitSecs(durationSeconds);
+                return;
+            end
+            deadline = GetSecs + max(0, durationSeconds);
+            if durationSeconds > 0, recorder.collect(); end
+            remaining = deadline - GetSecs;
+            if remaining > 0, WaitSecs(remaining); end
+        end
+
         function [props]=getProperties(obj)
             props.metaClassData=metaclass(obj);
             props.allPropName={props.metaClassData.PropertyList.Name}';
@@ -357,6 +377,8 @@ classdef (Abstract) VStim < handle
 
         %if future version, remove TTL functionality to a dedicated class
         function sendTTL(obj,TTLNum,TTLValue)
+            ballRecorder = JetBallRecorder.active();
+            if ~isempty(ballRecorder), beforeTTL = GetSecs; end
             %select the digital IO scheme
             switch obj.selectedDigitalIO
                 case 'parallelPort-Win'
@@ -372,7 +394,22 @@ classdef (Abstract) VStim < handle
                     for i=1:numel(tmpNames),obj.digiValuesNET(tmpNames(i))=tmpValues(i);end
                     LabJack.LJM.eWriteNames(obj.ioObj, numel(obj.trigChNames), obj.digiNamesNET, obj.digiValuesNET, 0);
             end
+            if ~isempty(ballRecorder)
+                afterTTL = GetSecs;
+                ballRecorder.recordTTL(TTLNum, TTLValue, beforeTTL, afterTTL, obj.selectedDigitalIO);
+            end
 
+        end
+
+        function sendLegacyTTL(obj,TTLNum,TTLValue,portAddress)
+            % Keep the original single-pin pp() write in older protocols.
+            ballRecorder = JetBallRecorder.active();
+            if ~isempty(ballRecorder), beforeTTL = GetSecs; end
+            pp(uint8(obj.trigChNames(TTLNum)),TTLValue,false,uint8(0),uint64(portAddress));
+            if ~isempty(ballRecorder)
+                afterTTL = GetSecs;
+                ballRecorder.recordTTL(TTLNum, TTLValue, beforeTTL, afterTTL, 'parallelPort-legacy');
+            end
         end
 
         function obj=updateActualStimDuration(obj,event,metaProp)

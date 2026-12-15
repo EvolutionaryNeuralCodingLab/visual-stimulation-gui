@@ -1,0 +1,347 @@
+[
+  {
+    "protocol": "VS_fullFieldFlashWithBackgroundLight",
+    "file": "VStim/SecondScreenAsBackgroundStims/VS_fullFieldFlashWithBackgroundLight.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_loomingCircleWithBackgroundLight",
+    "file": "VStim/SecondScreenAsBackgroundStims/VS_loomingCircleWithBackgroundLight.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_2RectOnCrossHair",
+    "file": "VStim/SheinIdelsonStims/VS_2RectOnCrossHair.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 4,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_2componentSpatialNoise",
+    "file": "VStim/SheinIdelsonStims/VS_2componentSpatialNoise.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_CSloomingCircle",
+    "file": "VStim/SheinIdelsonStims/VS_CSloomingCircle.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_Retarder",
+    "file": "VStim/SheinIdelsonStims/VS_Retarder.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_StaticBar",
+    "file": "VStim/SheinIdelsonStims/VS_StaticBar.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_StaticDriftingGrating",
+    "file": "VStim/SheinIdelsonStims/VS_StaticDriftingGrating.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_TwoMoviesKeyPress",
+    "file": "VStim/SheinIdelsonStims/VS_TwoMoviesKeyPress.m",
+    "entryCollection": true,
+    "intertrialWaits": 0,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": true
+  },
+  {
+    "protocol": "VS_adaptationProbe",
+    "file": "VStim/SheinIdelsonStims/VS_adaptationProbe.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 7,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_correlatedNoise",
+    "file": "VStim/SheinIdelsonStims/VS_correlatedNoise.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 8,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_digiInsect",
+    "file": "VStim/SheinIdelsonStims/VS_digiInsect.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_dotRotationZoom",
+    "file": "VStim/SheinIdelsonStims/VS_dotRotationZoom.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_driftingGrating",
+    "file": "VStim/SheinIdelsonStims/VS_driftingGrating.m",
+    "entryCollection": true,
+    "intertrialWaits": 3,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_ellipse",
+    "file": "VStim/SheinIdelsonStims/VS_ellipse.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_frozenNoise",
+    "file": "VStim/SheinIdelsonStims/VS_frozenNoise.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 5,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_fullFieldFlash",
+    "file": "VStim/SheinIdelsonStims/VS_fullFieldFlash.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_fullFieldFlashNoMask",
+    "file": "VStim/SheinIdelsonStims/VS_fullFieldFlashNoMask.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 6,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_fullFieldNoise",
+    "file": "VStim/SheinIdelsonStims/VS_fullFieldNoise.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 6,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_image",
+    "file": "VStim/SheinIdelsonStims/VS_image.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_linearlyMovingBall",
+    "file": "VStim/SheinIdelsonStims/VS_linearlyMovingBall.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_linearlyMovingBar",
+    "file": "VStim/SheinIdelsonStims/VS_linearlyMovingBar.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_linearlyMovingBarWidth",
+    "file": "VStim/SheinIdelsonStims/VS_linearlyMovingBarWidth.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_linearlyMovingBouncingDots",
+    "file": "VStim/SheinIdelsonStims/VS_linearlyMovingBouncingDots.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_linearlyMovingBouncingDotsCoherence",
+    "file": "VStim/SheinIdelsonStims/VS_linearlyMovingBouncingDotsCoherence.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_linearlyMovingDotsWrapped",
+    "file": "VStim/SheinIdelsonStims/VS_linearlyMovingDotsWrapped.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_loomingCircle",
+    "file": "VStim/SheinIdelsonStims/VS_loomingCircle.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_loomingCircle3D",
+    "file": "VStim/SheinIdelsonStims/VS_loomingCircle3D.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_loomingCircleFeedBack",
+    "file": "VStim/SheinIdelsonStims/VS_loomingCircleFeedBack.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_loomingCircleSound",
+    "file": "VStim/SheinIdelsonStims/VS_loomingCircleSound.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_manualDynamicCircles",
+    "file": "VStim/SheinIdelsonStims/VS_manualDynamicCircles.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_movie",
+    "file": "VStim/SheinIdelsonStims/VS_movie.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_multiVideo",
+    "file": "VStim/SheinIdelsonStims/VS_multiVideo.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_randomTriggers",
+    "file": "VStim/SheinIdelsonStims/VS_randomTriggers.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_rectGrid",
+    "file": "VStim/SheinIdelsonStims/VS_rectGrid.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_rectGridTremor",
+    "file": "VStim/SheinIdelsonStims/VS_rectGridTremor.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_rectGridTremorInteractive",
+    "file": "VStim/SheinIdelsonStims/VS_rectGridTremorInteractive.m",
+    "entryCollection": true,
+    "intertrialWaits": 0,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false,
+    "interactiveSession": true
+  },
+  {
+    "protocol": "VS_rectNoiseGrid",
+    "file": "VStim/SheinIdelsonStims/VS_rectNoiseGrid.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_rectPairs",
+    "file": "VStim/SheinIdelsonStims/VS_rectPairs.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_spatialNoise",
+    "file": "VStim/SheinIdelsonStims/VS_spatialNoise.m",
+    "entryCollection": true,
+    "intertrialWaits": 2,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  },
+  {
+    "protocol": "VS_testStim",
+    "file": "VStim/SheinIdelsonStims/VS_testStim.m",
+    "entryCollection": true,
+    "intertrialWaits": 0,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": true
+  },
+  {
+    "protocol": "VS_testStimGrid",
+    "file": "VStim/SheinIdelsonStims/VS_testStimGrid.m",
+    "entryCollection": true,
+    "intertrialWaits": 0,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": true
+  },
+  {
+    "protocol": "VS_wakeThresh",
+    "file": "VStim/SheinIdelsonStims/VS_wakeThresh.m",
+    "entryCollection": true,
+    "intertrialWaits": 1,
+    "legacyTTLCalls": 0,
+    "manualWaitCollection": false
+  }
+]

@@ -43,6 +43,7 @@ classdef VS_correlatedNoise < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             
             %make a certain number of squares occur at random places on
             %screen. Make sure no rectangles extend past the visual mask
@@ -166,7 +167,7 @@ classdef VS_correlatedNoise < VStim
             %main loop - start the session
             %pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
             WaitSecs(obj.preSessionDelay); %pre session wait time
-            pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,true,32784); %session start trigger (also triggers the recording start)
             
             for i=1:obj.trialsPerCategory
                 %  pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
@@ -179,7 +180,7 @@ classdef VS_correlatedNoise < VStim
                 %draw stim
                 Screen('DrawTexture', obj.PTB_win, probeTex(i), [], dstRect, [], 0);
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                 [obj.flipOnsetTimeStamp(i,1),obj.stimOnset(i,1),obj.flipOffsetTimeStamp(i,1),obj.flipMiss(i,1)]=Screen('Flip',obj.PTB_win);
                 Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                 
@@ -189,14 +190,14 @@ classdef VS_correlatedNoise < VStim
                 WaitSecs(obj.stimDuration);
                 Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
                 [obj.flipOnsetTimeStamp(i,2),obj.stimOnset(i,2),obj.flipOffsetTimeStamp(i,2),obj.flipMiss(i,2)]=Screen('Flip',obj.PTB_win);
                 % pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
                 WaitSecs(obj.delaySelection(i));
                 
                 Screen('DrawTexture', obj.PTB_win,  testTex(i), [], dstRect, [], 0);
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                 [obj.flipOnsetTimeStamp(i,3),obj.stimOnset(i,3),obj.flipOffsetTimeStamp(i,3),obj.flipMiss(i,3)]=Screen('Flip',obj.PTB_win);
                 Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                 WaitSecs(obj.stimDuration);
@@ -210,10 +211,10 @@ classdef VS_correlatedNoise < VStim
                     Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                     Screen('DrawTexture',obj.PTB_win,obj.masktex);
                     [obj.flipOnsetTimeStamp(i,4),obj.stimOnset(i,4),obj.flipOffsetTimeStamp(i,4),obj.flipMiss(i,4)]=Screen('Flip',obj.PTB_win);
-                    pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
-                    WaitSecs(obj.interTrialDelay);
+                    obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
+                    obj.waitInterTrial(obj.interTrialDelay);
                     disp('Trial ended early');
-                    pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                    obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
                     Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                     WaitSecs(obj.postSessionDelay);
                     disp('Session ended');
@@ -224,8 +225,8 @@ classdef VS_correlatedNoise < VStim
                 Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
                 [obj.flipOnsetTimeStamp(i,4),obj.stimOnset(i,4),obj.flipOffsetTimeStamp(i,4),obj.flipMiss(i,4)]=Screen('Flip',obj.PTB_win);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
-                WaitSecs(obj.interTrialDelay);
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
+                obj.waitInterTrial(obj.interTrialDelay);
                 disp('Trial ended');
                 
             end
@@ -233,7 +234,7 @@ classdef VS_correlatedNoise < VStim
             Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
             Screen('DrawTexture',obj.PTB_win,obj.masktex);
             Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
-            pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
             WaitSecs(obj.postSessionDelay);
             
             disp('Session ended');

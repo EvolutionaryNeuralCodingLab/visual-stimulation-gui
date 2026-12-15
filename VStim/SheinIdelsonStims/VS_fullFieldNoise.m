@@ -35,6 +35,7 @@ classdef VS_fullFieldNoise < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate time vector for flashes
             nRelaxationTimes=numel(obj.relaxationTime);
             obj.nTotTrials=obj.trialsPerCategory*nRelaxationTimes;
@@ -76,7 +77,7 @@ classdef VS_fullFieldNoise < VStim
             obj.visualFieldBackgroundLuminance=obj.visualFieldBackgroundLuminance;
             
             %main loop - start the session
-            pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,true,32784); %session start trigger (also triggers the recording start)
             WaitSecs(obj.preSessionDelay); %pre session wait time
             
             for i=1:obj.nTotTrials
@@ -93,7 +94,7 @@ classdef VS_fullFieldNoise < VStim
                 
                 T0=GetSecs;
                 nextTime=T0+0.5*obj.ifi;
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                 while (nextTime-T0+obj.ifi)<obj.stimDuration
                     % Update display
                     nextPlace=round((nextTime-T0)/dT);
@@ -105,9 +106,9 @@ classdef VS_fullFieldNoise < VStim
                     Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                     
                     %%%% Flip output should be corrected below!!! currently does not look into different trials so output can be removed
-                    pp(uint8(obj.trigChNames(3)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                    obj.sendLegacyTTL(3,true,32784); %session start trigger (also triggers the recording start)
                     [obj.flip(nextFrame),obj.stim(nextFrame),obj.flipEnd(nextFrame),obj.miss(nextFrame)]=Screen('Flip',obj.PTB_win,round(nextTime));
-                    pp(uint8(obj.trigChNames(3)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                    obj.sendLegacyTTL(3,false,32784); %session start trigger (also triggers the recording start)
                     
                     % Update image buffer for the first time
                     nextTime=obj.flip(nextFrame)+0.5*obj.ifi;
@@ -117,10 +118,10 @@ classdef VS_fullFieldNoise < VStim
                 obj.applyBackgound; 
                 %                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
                 Screen('Flip',obj.PTB_win,nextTime);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
                 
                 disp(['Trial ' num2str(i) '/' num2str(obj.nTotTrials)]);
-                WaitSecs(obj.interTrialDelay-(GetSecs-obj.flip(nextFrame)));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.flip(nextFrame)));
             end
             
             %check if stimulation session was stopped by the user
@@ -132,7 +133,7 @@ classdef VS_fullFieldNoise < VStim
             
             WaitSecs(obj.postSessionDelay);
             disp('Session ended');
-            pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
         end
         
         function outStats=getLastStimStatistics(obj,hFigure)

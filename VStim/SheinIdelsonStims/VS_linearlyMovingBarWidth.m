@@ -39,6 +39,7 @@ classdef VS_linearlyMovingBarWidth < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the angles of directions
             phi=(0:(obj.numberOfDirections-1))*(2.*pi/obj.numberOfDirections)+obj.rotation/180*pi;
             nSpeeds=numel(obj.speed);
@@ -189,7 +190,7 @@ classdef VS_linearlyMovingBarWidth < VStim
                     return;
                 end
 
-                WaitSecs(obj.interTrialDelay-(GetSecs-endSessionTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endSessionTime));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session end trigger

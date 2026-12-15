@@ -34,6 +34,7 @@ classdef VS_dotRotationZoom < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the angles of directions
             nSpeeds=numel(obj.speed);
             nRotationZoomModes=numel(obj.rotateDots);
@@ -182,7 +183,7 @@ classdef VS_dotRotationZoom < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-endSessionTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endSessionTime));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session end trigger

@@ -40,6 +40,7 @@ classdef VS_linearlyMovingBouncingDotsCoherence < VStim
 
     methods
         function obj = run(obj)
+            obj.collectBallData();
             % === SETUP ===
             % Determine number of parameter combinations
             nSpeeds = numel(obj.speeds);
@@ -205,7 +206,7 @@ classdef VS_linearlyMovingBouncingDotsCoherence < VStim
                 end
 
                 % Inter-trial wait
-                WaitSecs(obj.interTrialDelay - (GetSecs - endSessionTime));
+                obj.waitInterTrial(obj.interTrialDelay - (GetSecs - endSessionTime));
             end
 
             % === END SESSION ===

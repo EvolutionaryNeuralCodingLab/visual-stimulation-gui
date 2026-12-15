@@ -25,6 +25,7 @@ classdef VS_wakeThresh < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the coordinates for the rectangles that fit into the visual space
             nSoundSources=numel(obj.audioFileName);
             obj.nTotTrials=obj.trialsPerCategory*nSoundSources;
@@ -82,7 +83,7 @@ classdef VS_wakeThresh < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialSeq(i));
+                obj.waitInterTrial(obj.interTrialSeq(i));
             end
             
             WaitSecs(obj.postSessionDelay);

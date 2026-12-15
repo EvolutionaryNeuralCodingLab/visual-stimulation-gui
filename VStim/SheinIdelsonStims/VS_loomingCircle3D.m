@@ -55,6 +55,7 @@ classdef VS_loomingCircle3D < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the angles of directions
             nBallRadius=numel(obj.BallRadius);
             nVelocities=size(obj.circleVelocityXYZ,1);
@@ -201,7 +202,7 @@ classdef VS_loomingCircle3D < VStim
 
                 % End wait
                 disp(['Trial ' num2str(i) '/' num2str(obj.nTotTrials)]);
-                WaitSecs(obj.interTrialDelay-(GetSecs-endTrialTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endTrialTime));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false);

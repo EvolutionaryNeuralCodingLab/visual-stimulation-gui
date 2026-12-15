@@ -46,6 +46,7 @@ classdef VS_TwoMoviesKeyPress < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
             
             obj.nTotTrials=obj.trialsPerCategory*obj.nVideos;
             obj.interTrialDelay=nan(1,obj.nTotTrials);
@@ -103,7 +104,9 @@ classdef VS_TwoMoviesKeyPress < VStim
                 fprintf('Movie %d preared - waiting for any mouse key press to start next trial...',currMovie);
                 hMsgBox.Children.Children.String=['\fontsize{200}' num2str(currMovie)];figure(hMsgBox);%hJavaMsg.requestFocus;
                 
+                obj.collectBallData();
                 [clicks,~,~,whichButton] = GetClicks(obj.PTB_win);
+                obj.collectBallData();
                 startTrialTime=GetSecs;
                 disp('Waiting for any mouse key press to mark pray catch...');
 
@@ -166,6 +169,7 @@ classdef VS_TwoMoviesKeyPress < VStim
                 if ~trialStopped
                     tTimeOut=GetSecs;
                     while GetSecs-tTimeOut < obj.trialTimeOut
+                        obj.collectBallData(0.1);
                         [~,~,buttons] = GetMouse(obj.PTB_win);
                         if(buttons(1)==1)
                                 break;

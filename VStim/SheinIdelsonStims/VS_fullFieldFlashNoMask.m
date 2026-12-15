@@ -32,6 +32,7 @@ classdef VS_fullFieldFlashNoMask < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate time vector for flashes
             nDelays=numel(obj.interTrialDelay);
             nLuminosities=numel(obj.flashLuminosity);
@@ -83,20 +84,20 @@ classdef VS_fullFieldFlashNoMask < VStim
             Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
             
             %main loop - start the session
-            pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,true,32784); %session start trigger (also triggers the recording start)
             WaitSecs(obj.preSessionDelay); %pre session wait time
             
             for i=1:obj.nTotTrials
                 
                  %sync the computer time with the ttl traces
-                pp(uint8(obj.trigChNames(3)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(3,true,32784); %session start trigger (also triggers the recording start)
                   obj.timeSync(i)=GetSecs();
-               pp(uint8(obj.trigChNames(3)),false,false,uint8(0),uint64(32784)); %sess
+               obj.sendLegacyTTL(3,false,32784); %sess
             
                 
                 
                 [obj.on_Flip(i),obj.on_Stim(i),obj.on_FlipEnd(i),obj.on_Miss(i)]=Screen('Flip',obj.PTB_win);
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                                
                 % Update display
                 Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance,obj.visualFieldRect);
@@ -104,7 +105,7 @@ classdef VS_fullFieldFlashNoMask < VStim
                 Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                 
                 [obj.off_Flip(i),obj.off_Stim(i),obj.off_FlipEnd(i),obj.off_Miss(i)]=Screen('Flip',obj.PTB_win,obj.on_Flip(i)+obj.actualStimDuration-0.5*obj.ifi);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
                 
                 % Update image buffer
                 Screen('FillOval',obj.PTB_win,obj.luminosities(i+1),obj.visualFieldRect);
@@ -120,10 +121,10 @@ classdef VS_fullFieldFlashNoMask < VStim
                     return;
                 end
                 
-                WaitSecs(obj.delays(i)-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.delays(i)-(GetSecs-obj.off_Flip(i)));
             end
             WaitSecs(obj.postSessionDelay);
-            pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
             
             obj.luminosities=obj.luminosities(1:end-1); %removing last dummy luminocity value from array
             disp('Session ended');

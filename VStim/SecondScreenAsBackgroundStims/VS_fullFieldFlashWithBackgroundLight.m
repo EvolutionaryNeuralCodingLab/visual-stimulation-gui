@@ -34,6 +34,7 @@ classdef VS_fullFieldFlashWithBackgroundLight < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             if obj.nPTBScreens~=2
                 error('This stimulation can only work with 2 connected stimulation screens!');
                 return;
@@ -160,7 +161,7 @@ classdef VS_fullFieldFlashWithBackgroundLight < VStim
                     return;
                 end
                 
-                WaitSecs(obj.delays(i)-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.delays(i)-(GetSecs-obj.off_Flip(i)));
             end
 
             Screen('FillRect',obj.PTB_win(2),[0 0 0],obj.rect(2,:));

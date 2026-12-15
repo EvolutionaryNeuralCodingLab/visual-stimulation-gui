@@ -35,6 +35,7 @@ classdef VS_StaticBar < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the angles of directions
             phi=(0:(obj.numberOfDirections-1))*(2.*pi/obj.numberOfDirections)+obj.rotation/180*pi;
             nLuminosities=numel(obj.barLuminosity);
@@ -151,7 +152,7 @@ classdef VS_StaticBar < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-obj.flip(i,2)));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.flip(i,2)));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session end trigger

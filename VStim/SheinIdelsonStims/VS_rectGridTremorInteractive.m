@@ -35,6 +35,7 @@ classdef VS_rectGridTremorInteractive < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the coordinates for the rectangles that fit into the visual space
             centerX=obj.actualVFieldDiameter/2;
             centerY=obj.actualVFieldDiameter/2;
@@ -74,7 +75,13 @@ classdef VS_rectGridTremorInteractive < VStim
             obj.nSwitchTimes=numel(obj.switchTimes);
             
             %create interactive GUI
-            hGrid=uix.Grid('Parent',obj.hInteractiveGUI);
+            recordingBall = ~isempty(JetBallRecorder.active());
+            if recordingBall
+                sessionLayout = uix.VBox('Parent',obj.hInteractiveGUI,'Spacing',4);
+                hGrid = uix.Grid('Parent',sessionLayout);
+            else
+                hGrid=uix.Grid('Parent',obj.hInteractiveGUI);
+            end
             pushButtonOrder=zeros(obj.rectGridSize);
             pushButtonOrder(:)=1:(obj.rectGridSize^2);
             pushButtonOrder=pushButtonOrder';
@@ -88,12 +95,31 @@ classdef VS_rectGridTremorInteractive < VStim
             end
             set(hGrid,'Widths',-1*ones(1,obj.rectGridSize),'Heights',-1*ones(1,obj.rectGridSize));
             disp('Session starting');
+
+            if recordingBall
+                finishButton = uicontrol('Parent',sessionLayout,'Style','push', ...
+                    'String','Finish JetBall recording','UserData',false, ...
+                    'Callback',@(button,~) set(button,'UserData',true));
+                set(sessionLayout,'Heights',[-1 30]);
+                obj.sendTTL(1,true);
+                sessionCleanup = onCleanup(@() obj.finishInteractiveRecording(hGrid));
+                while isgraphics(finishButton) && ~get(finishButton,'UserData')
+                    obj.collectBallData(0.1);
+                    drawnow;
+                    WaitSecs('YieldSecs',0.01);
+                    [~,~,keyCode] = KbCheck;
+                    if keyCode(obj.escapeKeyCode), break; end
+                end
+                if isgraphics(finishButton), delete(finishButton); end
+                clear sessionCleanup;
+            end
                 
             %delete(hGrid);
             %disp('Session ended');
         end
         
         function pushStim(obj,hObj,event,stimPosition)
+            obj.collectBallData();
             %start the session
             I=ones(obj.visualFieldRect(3)-obj.visualFieldRect(1),obj.visualFieldRect(4)-obj.visualFieldRect(2)).*obj.visualFieldBackgroundLuminance;
             I(obj.X1(stimPosition):obj.X3(stimPosition),obj.Y1(stimPosition):obj.Y3(stimPosition))=obj.rectLuminosity;
@@ -129,6 +155,18 @@ classdef VS_rectGridTremorInteractive < VStim
             obj.sendTTL(2,false);     
             
             Screen('Close',imgTex);
+            obj.collectBallData();
+        end
+
+        function finishInteractiveRecording(obj,hGrid)
+            if isgraphics(hGrid)
+                set(findall(hGrid,'Type','uicontrol'),'Enable','off');
+            end
+            try
+                obj.sendTTL(1,false);
+            catch err
+                warning('JetBall:InteractiveTTL','Could not finish session TTL: %s',err.message);
+            end
         end
         
         function outStats=getLastStimStatistics(obj,hFigure)

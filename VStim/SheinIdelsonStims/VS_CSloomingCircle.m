@@ -75,6 +75,7 @@ classdef VS_CSloomingCircle < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the angles of directions
             nCircleColor=size(obj.circleColor,1);
             nVelocities=numel(obj.circleVelocity);
@@ -224,7 +225,7 @@ classdef VS_CSloomingCircle < VStim
                 
                 % End wait
                 disp(['Trial ' num2str(i) '/' num2str(obj.nTotTrials)]);
-                WaitSecs(obj.interTrialDelay-(GetSecs-endSessionTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endSessionTime));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false);

@@ -31,6 +31,7 @@ classdef VS_spatialNoise < VStim %modified 6/6/22
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
          
             %make a certain number of squares occur at random places on
             %screen. Make sure no rectangles extend past the visual mask
@@ -130,7 +131,7 @@ classdef VS_spatialNoise < VStim %modified 6/6/22
                     Screen('DrawTexture',obj.PTB_win,obj.masktex);
                     [obj.flipOnsetTimeStamp(i,count),obj.stimOnset(i,count),obj.flipOffsetTimeStamp(i,count),obj.flipMiss(i,count)]=Screen('Flip',obj.PTB_win);
                     obj.sendTTL(2,false); %frame start trigger
-                    WaitSecs(obj.interTrialDelay);
+                    obj.waitInterTrial(obj.interTrialDelay);
                     disp('Trial ended early');
                     obj.sendTTL(1,false); %frame start trigger
                     WaitSecs(obj.postSessionDelay);
@@ -147,7 +148,7 @@ classdef VS_spatialNoise < VStim %modified 6/6/22
                 %prepare next stim
                 tex=obj.prepareTextures(i+1);
 
-                WaitSecs(obj.interTrialDelay);
+                obj.waitInterTrial(obj.interTrialDelay);
                 disp('Trial ended');
             end
             

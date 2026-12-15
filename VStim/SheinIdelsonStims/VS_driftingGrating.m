@@ -43,6 +43,7 @@ classdef VS_driftingGrating < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             screenProps=Screen('Resolution',obj.PTB_win);
             ifi = Screen('GetFlipInterval', obj.PTB_win);
             pixPerCm=screenProps.width/obj.screenSizeCm(1)
@@ -122,16 +123,16 @@ classdef VS_driftingGrating < VStim
                     Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                     Screen('Flip',obj.PTB_win);
                     obj.sendTTL(2,false); %session start trigger (also triggers the recording start)
-                    WaitSecs(obj.interTrialDelay);
+                    obj.waitInterTrial(obj.interTrialDelay);
                     disp('Trial ended early');
                     return
                 end
                 Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
                 Screen('Flip',obj.PTB_win);
                 obj.sendTTL(2,false);
-                WaitSecs(obj.interTrialDelay);
+                obj.waitInterTrial(obj.interTrialDelay);
                 disp('Trial ended');
-                WaitSecs(obj.interTrialDelay);
+                obj.waitInterTrial(obj.interTrialDelay);
                 
             end
             Screen('Flip',obj.PTB_win);

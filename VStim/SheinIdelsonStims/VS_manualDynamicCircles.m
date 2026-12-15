@@ -57,6 +57,7 @@ classdef VS_manualDynamicCircles < VStim
     methods
         %new
         function obj=run(obj)
+            obj.collectBallData();
             
             %run test Flip (usually this first flip is slow and so it is not included in the anlysis
             obj.applyBackgound;
@@ -118,7 +119,7 @@ classdef VS_manualDynamicCircles < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay);
+                obj.waitInterTrial(obj.interTrialDelay);
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session start trigger (also triggers the recording start)

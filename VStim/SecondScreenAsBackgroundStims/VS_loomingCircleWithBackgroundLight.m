@@ -75,6 +75,7 @@ classdef VS_loomingCircleWithBackgroundLight < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             if obj.useScreen2AsLightSource
                 if obj.nPTBScreens~=2
                     error('A second stimulation screen was not detected, Background illumination will not work! Run again with useScreen2AsLightSource=false');
@@ -231,7 +232,7 @@ classdef VS_loomingCircleWithBackgroundLight < VStim
 
                 % End wait
                 disp(['Trial ' num2str(i) '/' num2str(obj.nTotTrials)]);
-                WaitSecs(obj.interTrialDelay-(GetSecs-endTrialTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endTrialTime));
             end
             
             if obj.useScreen2AsLightSource

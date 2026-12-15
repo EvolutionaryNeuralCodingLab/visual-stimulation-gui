@@ -38,6 +38,7 @@ classdef VS_linearlyMovingDotsWrapped < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the angles of directions
             nSpeeds=numel(obj.speeds);
             nLuminocities=numel(obj.luminosities);
@@ -166,7 +167,7 @@ classdef VS_linearlyMovingDotsWrapped < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-endSessionTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endSessionTime));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session end trigger

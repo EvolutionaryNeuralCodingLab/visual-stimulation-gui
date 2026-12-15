@@ -44,6 +44,7 @@ classdef VS_movie < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
             
             obj.nTotTrials=obj.trialsPerCategory*obj.nVideos;
             
@@ -145,7 +146,7 @@ classdef VS_movie < VStim
                 obj.applyBackgound;
                 Screen('Flip',obj.PTB_win);
                 obj.sendTTL(2,false); %session start trigger (also triggers the recording start)
-                WaitSecs(obj.interTrialDelay-(GetSecs-endSessionTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endSessionTime));
             end
             
             WaitSecs(obj.postSessionDelay);

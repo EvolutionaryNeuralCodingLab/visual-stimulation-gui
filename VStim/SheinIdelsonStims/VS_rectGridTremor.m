@@ -43,6 +43,7 @@ classdef VS_rectGridTremor < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate the coordinates for the rectangles that fit into the visual space
             centerX=obj.actualVFieldDiameter/2;
             centerY=obj.actualVFieldDiameter/2;
@@ -199,7 +200,7 @@ classdef VS_rectGridTremor < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
             end
             obj.pos(end)=[]; %remove the last stim which is not shown
             

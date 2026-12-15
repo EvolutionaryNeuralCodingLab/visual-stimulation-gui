@@ -28,6 +28,7 @@ classdef VS_randomTriggers < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
             
             nDurations=numel(obj.trigDuration);
             obj.nTotTrials=obj.trialsPerCategory*nDurations;
@@ -35,8 +36,7 @@ classdef VS_randomTriggers < VStim
             obj.durationSequence=nan(1,obj.nTotTrials);
 
             c=1;
-            for i=1:nDurationLightawa 
-                s
+            for i=1:nDurations
                 obj.durationSequence(: , ((c-1)*obj.trialsPerCategory+1):(c*obj.trialsPerCategory))=(ones(obj.trialsPerCategory,1)*obj.trigDuration(i))';
                 c=c+1;
             end
@@ -51,7 +51,6 @@ classdef VS_randomTriggers < VStim
             stimTimes=(1:obj.nTotTrials)*obj.interTrialDelay;
             finalStimTimes=stimTimes+randn(1,obj.nTotTrials)*obj.jitterTime; %add jitter to all trials
             obj.finalStimIntervals=abs([diff(finalStimTimes) 0]);
-             GLL316
             if obj.simulationMode
                 disp('Simulation mode finished running');
                 return;
@@ -79,7 +78,7 @@ classdef VS_randomTriggers < VStim
                     return;
                 end
                 
-                WaitSecs(obj.finalStimIntervals(i));
+                obj.waitInterTrial(obj.finalStimIntervals(i));
             end
             
             WaitSecs(obj.postSessionDelay);

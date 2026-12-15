@@ -2,6 +2,8 @@
 /stats/*
 /savedStims/*
 PCspecificFiles/GUIConfig.txt
+*.ball-recovery.mat
+/test-results/
 PCspecificFiles/VSConfig.txt
 *.asv
 PCspecificFiles/GUIConfig.txt

@@ -1,4 +1,9 @@
 # visual-stimulation-gui
 a Matlab GUI for presenting and syncing visual stimulations using psychophysics toolbox.
 
+Optional two-sensor PhenoSys JetBall recording is available for every stimulus.
+Use **JetBall settings / preview** to assign sensors, then enable **Record JetBall**
+before running. Movement and TTL request times are saved in the stimulus MAT-file.
+See [JetBall setup, saved data and synchronization](docs/JetBall.md).
+
 ![image](https://user-images.githubusercontent.com/103124812/178922857-4f865a87-b6ef-461f-ba44-96cbce6146d7.png)

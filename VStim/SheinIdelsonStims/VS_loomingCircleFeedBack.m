@@ -99,6 +99,7 @@ classdef VS_loomingCircleFeedBack < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             safetyPostTrialPeriod=5; %time after the estimated trial end that the national instruments card continues to get data
             
             if isempty(obj.cam) || isempty(obj.ROICenterTailMask)
@@ -337,7 +338,7 @@ classdef VS_loomingCircleFeedBack < VStim
 
                 % End wait
                 disp(['Trial ' num2str(i) '/' num2str(obj.nTotTrials)]);
-                WaitSecs(obj.interTrialDelay-(GetSecs-endTrialTime));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-endTrialTime));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false);

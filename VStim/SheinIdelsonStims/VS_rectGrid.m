@@ -43,6 +43,7 @@ classdef VS_rectGrid < VStim
     methods
                 
         function obj=run(obj)
+                    obj.collectBallData();
             %check if more than one stimulation screen exists.
             if size(obj.rect,1)>1
                 error('This Visual stim can be displayed only on one screen. Set second screen to None and run again.')
@@ -175,7 +176,7 @@ classdef VS_rectGrid < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
             end
             obj.pos(end)=[]; %remove the last stim which is not shown
             obj.luminosities(end)=[];%remove the last stim which is not shown

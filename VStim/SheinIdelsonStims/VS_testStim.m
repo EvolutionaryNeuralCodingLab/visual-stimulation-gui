@@ -27,6 +27,7 @@ classdef VS_testStim < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %draw cross hair
             obj.sendTTL(1,true);
             for i=1:numel(obj.PTB_win)
@@ -57,6 +58,7 @@ classdef VS_testStim < VStim
             end
 
             while 1
+                obj.collectBallData(0.1);
                 %check if stimulation session was stopped by the user
                 [keyIsDown, ~, keyCode] = KbCheck;
                 if keyCode(obj.escapeKeyCode)

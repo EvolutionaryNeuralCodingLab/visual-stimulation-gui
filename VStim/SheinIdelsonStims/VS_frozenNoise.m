@@ -33,6 +33,7 @@ classdef VS_frozenNoise < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             
             %make a certain number of squares occur at random places on
             %screen. Make sure no rectangles extend past the visual mask
@@ -104,7 +105,7 @@ classdef VS_frozenNoise < VStim
         %main loop - start the session
         %pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
         WaitSecs(obj.preSessionDelay); %pre session wait time
-        pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+        obj.sendLegacyTTL(1,true,32784); %session start trigger (also triggers the recording start)
         
         for i=1:obj.trialsPerCategory
           %  pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
@@ -120,9 +121,9 @@ classdef VS_frozenNoise < VStim
                 Screen('DrawTexture', obj.PTB_win, tex(count), [], dstRect, [], 0);
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
                 WaitSecs(1/obj.frameRate);
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                 [obj.flipOnsetTimeStamp(i,count),obj.stimOnset(i,count),obj.flipOffsetTimeStamp(i,count),obj.flipMiss(i,count)]=Screen('Flip',obj.PTB_win);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
                 Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                 count = count + 1;
                 
@@ -136,9 +137,9 @@ classdef VS_frozenNoise < VStim
                 Screen('DrawTexture',obj.PTB_win,obj.masktex);
                 [obj.flipOnsetTimeStamp(i,count),obj.stimOnset(i,count),obj.flipOffsetTimeStamp(i,count),obj.flipMiss(i,count)]=Screen('Flip',obj.PTB_win);
               %  pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
-                WaitSecs(obj.interTrialDelay);
+                obj.waitInterTrial(obj.interTrialDelay);
                 disp('Trial ended early');
-                pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
                 Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
                 WaitSecs(obj.postSessionDelay);
                 disp('Session ended');
@@ -150,7 +151,7 @@ classdef VS_frozenNoise < VStim
             Screen('DrawTexture',obj.PTB_win,obj.masktex);
             [obj.flipOnsetTimeStamp(i,count),obj.stimOnset(i,count),obj.flipOffsetTimeStamp(i,count),obj.flipMiss(i,count)]=Screen('Flip',obj.PTB_win);
            % pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
-            WaitSecs(obj.interTrialDelay);
+            obj.waitInterTrial(obj.interTrialDelay);
             disp('Trial ended');
             
         end
@@ -158,7 +159,7 @@ classdef VS_frozenNoise < VStim
         Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance);
         Screen('DrawTexture',obj.PTB_win,obj.masktex);
         Screen('DrawingFinished', obj.PTB_win); % Tell PTB that no further drawing commands will follow before Screen('Flip')
-        pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+        obj.sendLegacyTTL(1,false,32784); %session start trigger (also triggers the recording start)
         WaitSecs(obj.postSessionDelay);
         
         disp('Session ended');

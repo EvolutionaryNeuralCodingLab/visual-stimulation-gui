@@ -28,6 +28,7 @@ classdef VS_fullFieldFlash < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate time vector for flashes
             nDelays=numel(obj.interTrialDelay);
             nLuminosities=numel(obj.flashLuminosity);
@@ -141,7 +142,7 @@ classdef VS_fullFieldFlash < VStim
                     return;
                 end
                 
-                WaitSecs(obj.delays(i)-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.delays(i)-(GetSecs-obj.off_Flip(i)));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session start trigger (also triggers the recording start)

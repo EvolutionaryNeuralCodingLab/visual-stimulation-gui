@@ -37,6 +37,7 @@ classdef VS_2componentSpatialNoise < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             
             rect.sizeL=obj.largeRectNum^2;
             
@@ -180,7 +181,7 @@ classdef VS_2componentSpatialNoise < VStim
                 obj.applyBackgound;
                     Screen('Flip',obj.PTB_win);
                          obj.sendTTL(2,false);
-                    WaitSecs(obj.interTrialDelay);
+                    obj.waitInterTrial(obj.interTrialDelay);
                     disp('Trial ended early');
                      obj.sendTTL(1,false);
                      WaitSecs(obj.postSessionDelay);
@@ -193,7 +194,7 @@ classdef VS_2componentSpatialNoise < VStim
                  obj.applyBackgound;
                 Screen('Flip',obj.PTB_win);
                 obj.sendTTL(2,false);
-                WaitSecs(obj.interTrialDelay);
+                obj.waitInterTrial(obj.interTrialDelay);
                 disp('Trial ended');
                 
             end

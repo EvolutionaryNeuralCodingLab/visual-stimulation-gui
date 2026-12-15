@@ -1,0 +1,25 @@
+name: JetBall tests
+
+on:
+  push:
+    branches: [jetball-recording]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matlab:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: matlab-actions/setup-matlab@561cd5a9cb2e0fad85552fa38f63101ac36c8e17 # v3
+        with:
+          release: R2024b
+      - uses: matlab-actions/run-tests@b6a4715302cdd59e8556d9f84ef101edca696f13 # v3
+        with:
+          source-folder: .
+          select-by-folder: tests
+          test-results-junit: test-results/results.xml

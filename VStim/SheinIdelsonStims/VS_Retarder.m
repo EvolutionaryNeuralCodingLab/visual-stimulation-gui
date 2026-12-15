@@ -21,6 +21,7 @@ classdef VS_Retarder < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             %calculate time vector for flashes
             nDelays=numel(obj.interTrialDelay);
             nOrientations=numel(obj.signalAmplitudes);
@@ -106,10 +107,10 @@ classdef VS_Retarder < VStim
                 if obj.Back2Background %Display background between orientations
                     obj.sendTTL(2,false);
                     fprintf(dg1000z, [':SOURce1:APPLy:SQUare 2000,' num2str(obj.zeroWave)] ); %apply half-wave retardance (rotate light 90 deg)
-                    WaitSecs(obj.delays(i));
+                    obj.waitInterTrial(obj.delays(i));
                 else %just move on to the next orienation but first turn off trigger
                     obj.sendTTL(2,false);
-                    WaitSecs(obj.delays(i));
+                    obj.waitInterTrial(obj.delays(i));
                 end
                 
                 %check if stimulation session was stopped by the user

@@ -35,6 +35,7 @@ classdef VS_image < VStim
     methods
         
         function obj=run(obj)
+            obj.collectBallData();
             
             nScreens=numel(obj.selectedScreen);
 
@@ -140,7 +141,7 @@ classdef VS_image < VStim
                     return;
                 end
                 
-                WaitSecs(wait2NextFrame-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(wait2NextFrame-(GetSecs-obj.off_Flip(i)));
             end
             WaitSecs(obj.postSessionDelay);
             obj.sendTTL(1,false); %session end trigger 

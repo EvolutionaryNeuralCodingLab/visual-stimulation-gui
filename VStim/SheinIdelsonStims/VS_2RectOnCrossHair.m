@@ -40,6 +40,7 @@ classdef VS_2RectOnCrossHair < VStim
     end
     methods
         function obj=run(obj)
+            obj.collectBallData();
             if round(obj.rectGridElements/2)==obj.rectGridElements/2
                 obj.errorMsg='The number of grid elements must be odd';
                 return;
@@ -146,12 +147,12 @@ classdef VS_2RectOnCrossHair < VStim
             Screen('DrawTexture',obj.PTB_win,obj.masktex);
             
             %main loop - start the session
-            pp(uint8(obj.trigChNames(1)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+            obj.sendLegacyTTL(1,true,32784); %session start trigger (also triggers the recording start)
             WaitSecs(obj.preSessionDelay); %pre session wait time
             
             for i=1:obj.nTotTrials
                 [obj.on_Flip(i),obj.on_Stim(i),obj.on_FlipEnd(i),obj.on_Miss(i)]=Screen('Flip',obj.PTB_win);
-                pp(uint8(obj.trigChNames(2)),true,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,true,32784); %session start trigger (also triggers the recording start)
                 
                 % Update display
                 Screen('FillOval',obj.PTB_win,obj.visualFieldBackgroundLuminance,obj.visualFieldRect);
@@ -160,7 +161,7 @@ classdef VS_2RectOnCrossHair < VStim
                 
                 
                 [obj.off_Flip(i),obj.off_Stim(i),obj.off_FlipEnd(i),obj.off_Miss(i)]=Screen('Flip',obj.PTB_win,obj.on_Flip(i)+obj.actualStimDuration-0.5*obj.ifi);
-                pp(uint8(obj.trigChNames(2)),false,false,uint8(0),uint64(32784)); %session start trigger (also triggers the recording start)
+                obj.sendLegacyTTL(2,false,32784); %session start trigger (also triggers the recording start)
                 
                 % Update image buffer for the first time
                 Screen('DrawTexture',obj.PTB_win,imgTex(obj.pos(i+1)),[],obj.visualFieldRect,obj.rotation);
@@ -176,9 +177,9 @@ classdef VS_2RectOnCrossHair < VStim
                     return;
                 end
                 
-                WaitSecs(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
+                obj.waitInterTrial(obj.interTrialDelay-(GetSecs-obj.off_Flip(i)));
             end
-            pp(uint8(obj.trigChNames(1)),false,false,uint8(0),uint64(32784)); %session end trigger
+            obj.sendLegacyTTL(1,false,32784); %session end trigger
             WaitSecs(obj.postSessionDelay);
             
             obj.pos(end)=[]; %remove the last stim which is not shown
