@@ -6,9 +6,11 @@ Use **JetBall settings / preview** to assign sensors, then enable **Record JetBa
 before running. Movement and TTL request times are saved in the stimulus MAT-file.
 See [JetBall setup, saved data and synchronization](docs/JetBall.md).
 
-On the Windows setup, double-click `start-jetball-gui.cmd` for a fresh MATLAB
-R2022a session, or run `startjetballgui` from this project folder. The launcher
-selects this copy and checks the stimulus classes before opening the GUI.
+On the Windows setup, open MATLAB R2022a yourself and run `setupjetballpaths`
+from this project folder. Configure your screens as usual, then run
+`visualStimGUI`. The preparation script only selects this project and refreshes
+its stimulus classes; it does not open the GUI or change screen preferences.
+`startjetballgui` and `start-jetball-gui.cmd` remain optional immediate launchers.
 
 In `VS_movie`, **loadMovie** selects multiple videos in one dialog and counts
 `nVideos` automatically. [Movie metadata](docs/Movies.md) includes the full

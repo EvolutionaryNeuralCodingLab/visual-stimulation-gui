@@ -1,7 +1,8 @@
 function startjetballgui(varargin)
-% Open this project copy; visualStimGUI checks paths before opening its window.
+% Optional immediate launcher. Use setupjetballpaths for manual screen setup.
 projectRoot = fileparts(mfilename('fullpath'));
 cd(projectRoot);
 addpath(projectRoot,'-begin');
+preparejetballgui(projectRoot);
 visualStimGUI(varargin{:});
 end

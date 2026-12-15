@@ -51,6 +51,27 @@ verifyEqual(testCase,path,oldPath);
 verifyTrue(testCase,isgraphics(figureHandle));
 end
 
+function testManualSetupFromAnotherFolderDoesNotTouchScreens(testCase)
+temp = testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+writeText(fullfile(temp.Folder,'Screen.m'), ...
+    'function varargout=Screen(varargin); error(''Test:ScreenTouched'',''Screen was called during path setup.''); end');
+writeText(fullfile(temp.Folder,'PsychTweak.m'), ...
+    'function PsychTweak(varargin); error(''Test:ScreenTouched'',''PsychTweak was called during path setup.''); end');
+oldPath = path;
+oldFolder = pwd;
+testCase.addTeardown(@() path(oldPath));
+testCase.addTeardown(@() cd(oldFolder));
+addpath(temp.Folder,'-begin');
+cd(temp.Folder);
+sentinel = magic(3);
+figuresBefore = findall(0,'Type','figure');
+run(fullfile(testCase.TestData.Root,'setupjetballpaths.m'));
+verifyEqual(testCase,sentinel,magic(3));
+verifyEqual(testCase,which('visualStimGUI'),fullfile(testCase.TestData.Root,'visualStimGUI.m'));
+verifyEqual(testCase,which('Screen'),fullfile(temp.Folder,'Screen.m'));
+verifyEqual(testCase,findall(0,'Type','figure'),figuresBefore);
+end
+
 function writeText(file,value)
 fid = fopen(file,'w');
 assert(fid >= 0);

@@ -1,5 +1,4 @@
 function []=visualStimGUI(varargin)
-preparejetballgui(fileparts(mfilename('fullpath')));
 %% Default params
 simulationMode=false;
 fprintf('Starting visual stimulation GUI in screen mode (for simulation mode start with visualStimGUI(''simulationMode'',1)\n');
