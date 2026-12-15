@@ -59,6 +59,10 @@ classdef JetBallRecorder < handle
                 error('JetBall:Busy', 'A stimulation recording is already running.');
             end
             obj.stopPreview();
+            if ~isprop(vso,'ballData')
+                error('JetBall:StaleStimulusClass', ...
+                    'The loaded %s class is from an older project version. Close the GUI and run startjetballgui.',class(vso));
+            end
             vso.ballData = [];
             if ~enabled
                 vso = vso.run;

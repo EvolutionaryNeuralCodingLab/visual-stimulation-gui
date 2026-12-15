@@ -1,4 +1,5 @@
 function []=visualStimGUI(varargin)
+preparejetballgui(fileparts(mfilename('fullpath')));
 %% Default params
 simulationMode=false;
 fprintf('Starting visual stimulation GUI in screen mode (for simulation mode start with visualStimGUI(''simulationMode'',1)\n');
@@ -522,7 +523,7 @@ initializeVisualStim;
         % Construct main GUI screen
 
         %% Open a window and add some menus
-        set(VS.hand.hMainFigure,'Position',VS.par.GUIPosition,'Name','Visual Stimulation GUI',...
+        set(VS.hand.hMainFigure,'Position',VS.par.GUIPosition,'Name','Visual Stimulation GUI','Tag','VisualStimGUI',...
             'NumberTitle','off', 'MenuBar','none', 'Toolbar','none', 'HandleVisibility','off','CloseRequestFcn',@closeMainGUIFigure);
 
         % define zoom options

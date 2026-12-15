@@ -6,4 +6,8 @@ Use **JetBall settings / preview** to assign sensors, then enable **Record JetBa
 before running. Movement and TTL request times are saved in the stimulus MAT-file.
 See [JetBall setup, saved data and synchronization](docs/JetBall.md).
 
+On the Windows setup, double-click `start-jetball-gui.cmd` for a fresh MATLAB
+R2022a session, or run `startjetballgui` from this project folder. The launcher
+selects this copy and checks the stimulus classes before opening the GUI.
+
 ![image](https://user-images.githubusercontent.com/103124812/178922857-4f865a87-b6ef-461f-ba44-96cbce6146d7.png)
