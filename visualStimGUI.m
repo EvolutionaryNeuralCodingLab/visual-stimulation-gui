@@ -167,26 +167,16 @@ initializeVisualStim;
             VS.par.ScreenPosOriginal(i,:)=Screen('Rect', VS.par.screens(i));
         end
 
+        % Resolve roles before indexing rectangles: remote sessions may expose
+        % one display even when the saved/default setup refers to three.
+        [VS.par.screenAssignment,pGUI,pStim,assignmentChanged] = ...
+            resolveVisualStimScreenAssignment(VS.par.screenAssignment,VS.par.nScreens);
+        if assignmentChanged
+            warning('VisualStim:ScreenAssignmentAdjusted', ...
+                'Screen roles were adjusted to %d available display(s). Verify the layout before experiments.',VS.par.nScreens);
+        end
         if ~isfield(VS.par,'ScreenPos') && ~simulationMode
-            VS.par.ScreenPos=VS.par.ScreenPosOriginal(find(VS.par.screenAssignment==3,1,'first'),:);
-        end
-
-        if numel(VS.par.screenAssignment)>VS.par.nScreens
-            msgbox({'Define screen configuration do not match available screens.','Reverting to minimal configuration. Please modify and initialize screens!'},'visual stimulation GUI error','help','replace','Success','modal');
-            if VS.par.nScreens==1
-                VS.par.screenAssignment=[3];%3-visual stimulation, 2-gui, 1-nothing
-            elseif VS.par.nScreens==2
-                VS.par.screenAssignment=[3,2];
-            elseif VS.par.nScreens==3
-                VS.par.screenAssignment=[3,3,1];
-            end
-        end
-        pGUI=find(VS.par.screenAssignment==2);
-        if isempty(pGUI)
-            pGUI=1;
-        elseif pGUI>1
-            warning('Only one GUI screen can be selected in settings. Using the first screen selected as GUI');
-            VS.par.screenAssignment(pGUI(2:end))=1;
+            VS.par.ScreenPos=VS.par.ScreenPosOriginal(pStim,:);
         end
         scrnPos=VS.par.screenPositionsMatlab(pGUI,:);
         VS.par.GUIPosition=abs([scrnPos(1)+(scrnPos(3)-scrnPos(1))*0.01 scrnPos(2)+(scrnPos(4)-scrnPos(2))*0.07 (scrnPos(3)-scrnPos(1))*0.4 (scrnPos(4)-scrnPos(2))*0.8]);
